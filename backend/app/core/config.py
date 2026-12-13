@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from secrets import token_urlsafe
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,7 +18,7 @@ class Settings(BaseSettings):
     app_name: str = "VSL Connect API"
     app_env: str = "development"
     api_prefix: str = "/api/v1"
-    secret_key: str = "development-only-key-change-before-demo-2026"
+    secret_key: str = Field(default_factory=lambda: token_urlsafe(48))
     access_token_minutes: int = 8 * 60
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'data' / 'app.db').as_posix()}"
     frontend_origins: str = "http://localhost:5173"
