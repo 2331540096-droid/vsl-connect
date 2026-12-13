@@ -1,17 +1,17 @@
 # VSL Connect
 
-Website hỗ trợ giao tiếp hai chiều giữa người khiếm thính và người nghe, tập trung vào nhận diện **ký hiệu tiếng Việt đơn lẻ**. Đây là nền tảng đồ án 11 tuần gồm React/TypeScript, FastAPI, SQLite và khung tích hợp mô hình PyTorch.
+VSL Connect là website hỗ trợ giao tiếp bằng ký hiệu và lời nói. Người dùng có thể tra video mẫu, luyện từng ký hiệu tiếng Việt, đọc phụ đề từ micro và dùng các câu giao tiếp nhanh.
 
-> Trạng thái hiện tại: nền tảng web và API đã chạy được. Endpoint AI chủ động trả `model_unavailable` cho đến khi có artifact mô hình thật; dự án không sinh kết quả nhận diện giả.
+Nhận diện trong màn giao tiếp hiện chưa được tích hợp. Luyện ký hiệu trong từ điển chạy riêng và cần trọng số PTIT cục bộ. Màn giao tiếp hỗ trợ nhập tay, phát giọng nói và phụ đề từ micro trên trình duyệt tương thích.
 
-## Phạm vi MVP
+## Chức năng
 
-- Ký hiệu → quay một clip ngắn → gửi backend → nhận một nhãn hoặc trạng thái từ chối/chưa sẵn sàng.
+- Ghi clip ký hiệu và kiểm tra nội dung trước khi thêm vào hội thoại hoặc phát giọng nói.
 - Giọng nói → phụ đề tiếng Việt bằng Web Speech API khi trình duyệt hỗ trợ; luôn có ô nhập tay dự phòng.
 - Hội thoại hai chiều trên cùng thiết bị, chỉ lưu khi người dùng bật lựa chọn.
 - Từ điển, câu nhanh, lịch sử cá nhân, góp ý có đồng ý riêng cho video.
 - Đăng ký/đăng nhập, phân quyền người dùng/quản trị và API quản trị nền tảng.
-- Công cụ kiểm kê dataset, pipeline huấn luyện/evaluation được triển khai ở giai đoạn 2.
+- Công cụ kiểm kê dữ liệu và tái lập các kết quả thực nghiệm.
 
 Thiết kế chi tiết, màn hình, API, database và kế hoạch 11 tuần nằm trong [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md). Kết quả kiểm tra nguồn dữ liệu nằm trong [docs/DATASET_AUDIT.md](docs/DATASET_AUDIT.md).
 

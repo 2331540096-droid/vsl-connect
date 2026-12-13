@@ -19,8 +19,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main">Bỏ qua đến nội dung chính</a>
       <header className="site-header">
         <Link className="brand" to="/" aria-label="VSL Connect - trang chủ">
-          <span className="brand-mark" aria-hidden="true">V</span>
-          <span>VSL Connect</span>
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-name">VSL Connect</span>
         </Link>
         <nav aria-label="Điều hướng chính">
           <NavLink to="/communicate">Giao tiếp</NavLink>
@@ -32,16 +32,19 @@ export function Layout({ children }: { children: ReactNode }) {
           {user?.role === 'admin' && <NavLink to="/collection">Thu dữ liệu</NavLink>}
         </nav>
         <div className="header-actions">
-          <button className="icon-button" onClick={() => setLargeText(!largeText)} aria-pressed={largeText} title="Chữ lớn">A+</button>
-          <button className="icon-button" onClick={() => setContrast(!contrast)} aria-pressed={contrast} title="Tương phản cao">◐</button>
+          <button className="icon-button" onClick={() => setLargeText(!largeText)} aria-pressed={largeText} aria-label="Chữ lớn" title="Chữ lớn">Aa</button>
+          <button className="icon-button" onClick={() => setContrast(!contrast)} aria-pressed={contrast} aria-label="Tương phản cao" title="Tương phản cao">◐</button>
           {user ? (
             <button className="text-button" onClick={logout}>Đăng xuất</button>
-          ) : <Link className="button small" to="/login">Đăng nhập</Link>}
+          ) : <Link className="button small ghost" to="/login">Đăng nhập</Link>}
         </div>
       </header>
       <main id="main">{children}</main>
-      <footer>
-        <p>VSL Connect · Hỗ trợ giao tiếp, không thay thế phiên dịch viên chuyên nghiệp.</p>
+      <footer className="site-footer">
+        <div className="page-width footer-inner">
+          <Link to="/">VSL Connect</Link>
+          <p>Công cụ hỗ trợ giao tiếp. Hãy kiểm tra nội dung trước khi chia sẻ.</p>
+        </div>
       </footer>
     </div>
   )

@@ -23,7 +23,7 @@ export function LoginPage() {
   }
 
   return <div className="auth-page"><form className="auth-card" onSubmit={submit}>
-    <p className="eyebrow">Tài khoản cá nhân</p><h1>{isRegister ? 'Tạo tài khoản' : 'Chào mừng trở lại'}</h1>
+    <h1>{isRegister ? 'Tạo tài khoản' : 'Đăng nhập'}</h1>
     <p>Lịch sử chỉ được lưu khi bạn đăng nhập và bật lựa chọn lưu.</p>
     {error && <p className="error-text" role="alert">{error}</p>}
     {isRegister && <label>Tên hiển thị<input required minLength={2} value={name} onChange={event => setName(event.target.value)} /></label>}

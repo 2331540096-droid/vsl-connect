@@ -104,7 +104,7 @@ export function VocabularyEditor({ item, quick, close, saved }: Props) {
               <input required maxLength={100} value={label} readOnly={item?.practice_supported}
                 onChange={event => setLabel(event.target.value)} />
             </label>
-            {item?.practice_supported && <small className="field-hint">Nhãn dùng để đối chiếu với model PTIT.</small>}
+            {item?.practice_supported && <small className="field-hint">Nhãn cố định để liên kết với bài luyện tập PTIT.</small>}
             <label>Mô tả
               <textarea rows={3} maxLength={4000} value={description}
                 onChange={event => setDescription(event.target.value)} />

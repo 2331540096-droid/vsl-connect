@@ -28,7 +28,7 @@ def classify(scores, labels: list[str], target: str) -> PracticeResponse:
         return PracticeResponse(
             status="retry",
             target_label=target,
-            message="Model chưa chắc. Hãy xem lại video mẫu rồi thử thêm một lần.",
+            message="Chưa nhận ra ký hiệu. Hãy xem lại video mẫu rồi thử lại.",
         )
     recognized = labels[winner]
     correct = label_key(recognized) == label_key(target)
@@ -37,9 +37,9 @@ def classify(scores, labels: list[str], target: str) -> PracticeResponse:
         target_label=target,
         recognized_label=recognized,
         message=(
-            f"Đúng rồi! Model nhận ra ký hiệu “{target}”."
+            f"Đúng ký hiệu “{target}”."
             if correct
-            else f"Chưa khớp. Model nhận ra “{recognized}” trong lượt này."
+            else f"Chưa khớp. Ký hiệu nhận được là “{recognized}”."
         ),
     )
 
@@ -158,7 +158,7 @@ class PracticeService:
             return PracticeResponse(
                 status="model_unavailable",
                 target_label=target_label,
-                message="Model luyện ký hiệu chưa sẵn sàng.",
+                message="Tính năng luyện qua camera chưa sẵn sàng. Bạn vẫn có thể xem video mẫu.",
             )
         try:
             import numpy as np
@@ -185,7 +185,7 @@ class PracticeService:
             return PracticeResponse(
                 status="model_unavailable",
                 target_label=target_label,
-                message="Model luyện ký hiệu chưa xử lý được clip. Hãy thử lại sau.",
+                message="Chưa kiểm tra được lượt luyện tập. Hãy thử lại sau.",
             )
 
 

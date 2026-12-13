@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { StatusBanner } from '../components/StatusBanner'
 import { useAuth } from '../context/AuthContext'
 import { api, saveTurn, uploadSign } from '../services/api'
@@ -9,11 +9,13 @@ type Mode = 'sign' | 'speech'
 
 export function CommunicatePage() {
   const { user } = useAuth()
-  const [mode, setMode] = useState<Mode>('sign')
+  const [mode, setMode] = useState<Mode>(() =>
+    new URLSearchParams(window.location.search).get('mode') === 'speech' ? 'speech' : 'sign',
+  )
   const [stream, setStream] = useState<MediaStream | null>(null)
   const [recording, setRecording] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('Mở camera và đặt phần thân trên trong khung hướng dẫn.')
+  const [message, setMessage] = useState('')
   const [draft, setDraft] = useState('')
   const [confidence, setConfidence] = useState<number | null>(null)
   const [turns, setTurns] = useState<Turn[]>([])
@@ -26,6 +28,19 @@ export function CommunicatePage() {
   const chunksRef = useRef<Blob[]>([])
   const startedAtRef = useRef(0)
   const recognitionRef = useRef<{ stop: () => void } | null>(null)
+
+  function selectMode(nextMode: Mode) {
+    setMode(nextMode)
+    setMessage('')
+  }
+
+  function moveTab(event: KeyboardEvent<HTMLDivElement>) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    const nextMode = event.key === 'Home' ? 'sign' : event.key === 'End' ? 'speech' : mode === 'sign' ? 'speech' : 'sign'
+    event.currentTarget.querySelector<HTMLButtonElement>(`#tab-${nextMode}`)?.focus()
+    selectMode(nextMode)
+  }
 
   useEffect(() => {
     const request = new AbortController()
@@ -168,40 +183,46 @@ export function CommunicatePage() {
   return (
     <div className="page-width communicate-page">
       <div className="page-heading">
-        <div><p className="eyebrow">Cùng một thiết bị</p><h1>Giao tiếp hai chiều</h1></div>
+        <h1>Giao tiếp</h1>
         <label className="save-toggle">
           <input type="checkbox" checked={saveEnabled} disabled={!user} onChange={event => setSaveEnabled(event.target.checked)} />
           Lưu lịch sử {user ? '' : '(cần đăng nhập)'}
         </label>
       </div>
 
-      <div className="mode-tabs" role="tablist" aria-label="Chọn cách giao tiếp">
-        <button role="tab" aria-selected={mode === 'sign'} onClick={() => setMode('sign')}>🤟 Ký hiệu → Lời nói</button>
-        <button role="tab" aria-selected={mode === 'speech'} onClick={() => setMode('speech')}>🎙️ Lời nói → Phụ đề</button>
+      <div className="mode-tabs" role="tablist" aria-label="Chọn cách giao tiếp" onKeyDown={moveTab}>
+        <button id="tab-sign" role="tab" aria-controls="capture-mode" aria-selected={mode === 'sign'} tabIndex={mode === 'sign' ? 0 : -1} onClick={() => selectMode('sign')}>Ký hiệu sang lời nói</button>
+        <button id="tab-speech" role="tab" aria-controls="capture-mode" aria-selected={mode === 'speech'} tabIndex={mode === 'speech' ? 0 : -1} onClick={() => selectMode('speech')}>Lời nói sang phụ đề</button>
       </div>
 
-      <StatusBanner tone={message.includes('Không') || message.includes('chưa') ? 'warning' : 'info'}>{message}</StatusBanner>
+      {message && <StatusBanner tone={message.includes('Không') || message.includes('chưa') ? 'warning' : 'info'}>{message}</StatusBanner>}
 
       <div className="workspace-grid">
-        <section className="capture-panel" aria-label={mode === 'sign' ? 'Ghi hình ký hiệu' : 'Thu giọng nói'}>
+        <section id="capture-mode" className="capture-panel" role="tabpanel" aria-labelledby={`tab-${mode}`}>
           {mode === 'sign' ? (
             <>
               <div className="camera-frame">
-                {stream ? <video ref={videoRef} autoPlay muted playsInline /> : <div className="camera-placeholder"><span>📷</span><p>Camera chưa bật</p></div>}
-                <div className="guide-frame" aria-hidden="true"><span>Đặt phần thân trên ở đây</span></div>
+                {stream ? <video ref={videoRef} autoPlay muted playsInline /> : (
+                  <div className="camera-placeholder">
+                    <span className="channel-icon" aria-hidden="true"><span className="camera-icon" /></span>
+                    <h2>Camera đang tắt</h2>
+                    <p>Đưa hai tay và phần thân trên vào khung khi ghi hình.</p>
+                    <button className="button secondary" onClick={() => openCamera('user')}>Mở camera</button>
+                  </div>
+                )}
+                {stream && <div className="guide-frame" aria-hidden="true"><span>Đặt phần thân trên ở đây</span></div>}
                 {recording && <span className="recording-badge">● Đang ghi</span>}
               </div>
-              <div className="button-row centered">
-                {!stream && <button className="button secondary" onClick={() => openCamera('user')}>Mở camera</button>}
+              {stream && <div className="button-row centered">
                 {stream && !recording && <button className="button primary" onClick={startRecording} disabled={busy}>Bắt đầu ký hiệu</button>}
                 {recording && <button className="button danger" onClick={stopRecording}>Kết thúc</button>}
                 {stream && !recording && <button className="button ghost" onClick={() => openCamera('environment')}>Đổi camera</button>}
-              </div>
+              </div>}
             </>
           ) : (
             <div className="speech-capture">
-              <div className={`mic-orb ${listening ? 'active' : ''}`} aria-hidden="true">🎙️</div>
-              <h2>{listening ? 'Đang nghe bạn nói…' : 'Sẵn sàng tạo phụ đề'}</h2>
+              <div className={`channel-icon speech-icon ${listening ? 'active' : ''}`} aria-hidden="true">CC</div>
+              <h2>{listening ? 'Đang nghe…' : 'Phụ đề từ micro'}</h2>
               <p>Nói rõ, từng câu ngắn. Bạn có thể sửa phụ đề trước khi thêm vào cuộc trò chuyện.</p>
               <div className="button-row centered">
                 {!listening ? <button className="button primary" onClick={startSpeech}>Bắt đầu nghe</button> : <button className="button danger" onClick={() => recognitionRef.current?.stop()}>Dừng nghe</button>}
@@ -212,9 +233,8 @@ export function CommunicatePage() {
           <div className="result-editor">
             <label htmlFor="result-text">{mode === 'sign' ? 'Nội dung sau nhận diện (hãy kiểm tra)' : 'Phụ đề / nội dung nhập tay'}</label>
             <textarea id="result-text" value={draft} onChange={event => setDraft(event.target.value)} rows={3} placeholder="Bạn luôn có thể nhập nội dung tại đây…" />
-            {confidence !== null && <p className="confidence">Độ tin cậy mô hình: {Math.round(confidence * 100)}%</p>}
             <div className="button-row">
-              <button className="button primary" disabled={!draft.trim()} onClick={() => addTurn(draft, mode === 'sign' ? 'sign' : (listening ? 'speech' : 'typed'))}>Xác nhận</button>
+              <button className="button primary" disabled={!draft.trim()} onClick={() => addTurn(draft, mode === 'sign' ? 'sign' : (listening ? 'speech' : 'typed'))}>Thêm vào hội thoại</button>
               {mode === 'sign' && <button className="button secondary" disabled={!draft.trim()} onClick={() => speak(draft)}>Phát giọng nói</button>}
               <button className="button ghost" onClick={() => { setDraft(''); window.speechSynthesis.cancel() }}>Xóa / dừng đọc</button>
             </div>
@@ -222,14 +242,14 @@ export function CommunicatePage() {
         </section>
 
         <aside className="conversation-panel">
-          <div className="panel-title"><div><p className="eyebrow">Theo lượt</p><h2>Cuộc trò chuyện</h2></div><button className="text-button" onClick={() => setTurns([])}>Xóa màn hình</button></div>
+          <div className="panel-title"><h2>Cuộc trò chuyện</h2><button className="text-button" onClick={() => setTurns([])} disabled={!turns.length}>Xóa màn hình</button></div>
           <div className="turn-list" aria-live="polite">
-            {turns.length === 0 && <div className="empty-state"><span>💬</span><p>Các lượt giao tiếp sẽ xuất hiện ở đây.</p></div>}
+            {turns.length === 0 && <div className="empty-state"><p>Chưa có lượt giao tiếp.</p></div>}
             {turns.map((turn, index) => (
               <article className={`turn ${turn.source === 'sign' || turn.source === 'quick_phrase' ? 'from-sign' : 'from-speech'}`} key={`${turn.final_text}-${index}`}>
                 <small>{turn.source === 'sign' ? 'Từ ký hiệu' : turn.source === 'quick_phrase' ? 'Câu nhanh' : 'Từ lời nói / nhập tay'}</small>
                 <p>{turn.final_text}</p>
-                <button className="speak-button" onClick={() => speak(turn.final_text)} aria-label={`Đọc: ${turn.final_text}`}>🔊</button>
+                <button className="speak-button" onClick={() => speak(turn.final_text)} aria-label={`Đọc: ${turn.final_text}`}>Đọc</button>
               </article>
             ))}
           </div>
@@ -237,7 +257,7 @@ export function CommunicatePage() {
       </div>
 
       {!!phrases.length && <section className="quick-phrases">
-        <div><p className="eyebrow">Chạm để dùng ngay</p><h2>Câu giao tiếp nhanh</h2></div>
+        <h2>Câu giao tiếp nhanh</h2>
         <div className="phrase-list">{phrases.map(phrase => <button key={phrase.id} onClick={() => {
           addTurn(phrase.display_text, 'quick_phrase')
           speak(phrase.display_text)

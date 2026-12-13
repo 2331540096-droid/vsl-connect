@@ -17,7 +17,7 @@ export function HistoryPage() {
   if (!user) return <div className="page-width standard-page"><div className="empty-state card"><span>🔐</span><h1>Lịch sử đang tắt</h1><p>Đăng nhập để xem những phiên bạn đã chủ động chọn lưu.</p><Link className="button primary" to="/login">Đăng nhập</Link></div></div>
 
   return <div className="page-width standard-page">
-    <div className="page-heading"><div><p className="eyebrow">Dữ liệu của bạn</p><h1>Lịch sử hội thoại</h1></div></div>
+    <div className="page-heading"><h1>Lịch sử hội thoại</h1></div>
     {error && <p className="error-text">{error}</p>}
     {items.length === 0 && <div className="empty-state card"><span>🕘</span><p>Chưa có phiên nào được lưu.</p></div>}
     <div className="history-list">{items.map(item => <article className="history-card" key={item.id}>

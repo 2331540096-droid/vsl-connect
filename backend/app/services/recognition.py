@@ -31,22 +31,13 @@ class RecognitionService:
     def predict(self, _video_path: Path) -> RecognitionResponse:
         started = perf_counter()
         manifest = self.manifest()
-        if manifest is None:
-            return RecognitionResponse(
-                status="model_unavailable",
-                message=(
-                    "Mô hình nhận diện thật chưa được cài đặt. "
-                    "Bạn vẫn có thể nhập nội dung bằng bàn phím."
-                ),
-                inference_ms=round((perf_counter() - started) * 1000),
-            )
-
-        # Giai đoạn 2 sẽ thay nhánh này bằng MediaPipe + PyTorch loader.
-        # Không trả dự đoán ngẫu nhiên khi artifact chưa được tích hợp đầy đủ.
         return RecognitionResponse(
             status="model_unavailable",
-            model_version=str(manifest.get("version", "unknown")),
-            message="Artifact đã được phát hiện nhưng bộ chạy inference chưa được kích hoạt.",
+            model_version=str(manifest.get("version", "unknown")) if manifest is not None else None,
+            message=(
+                "Tính năng nhận diện ký hiệu chưa sẵn sàng. "
+                "Bạn có thể nhập tay hoặc dùng câu nhanh."
+            ),
             inference_ms=round((perf_counter() - started) * 1000),
         )
 

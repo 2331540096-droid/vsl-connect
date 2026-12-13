@@ -12,7 +12,6 @@ type Stats = {
   turns: number
   feedback_pending: number
   vocabulary_active: number
-  active_model: string | null
 }
 
 type Editing = { item: Vocabulary | null; quick: boolean }
@@ -112,7 +111,6 @@ function AdminDashboard() {
         <article><strong>{stats?.turns ?? '–'}</strong><span>Lượt giao tiếp</span></article>
         <article><strong>{stats?.feedback_pending ?? '–'}</strong><span>Góp ý chờ duyệt</span></article>
         <article><strong>{stats ? activeCount : '–'}</strong><span>Mục từ hiển thị</span></article>
-        <article><strong>{stats?.active_model ?? 'Chưa có'}</strong><span>Model giao tiếp</span></article>
       </div>
 
       <section className="card vocabulary-manager" aria-labelledby="vocabulary-manager-title">

@@ -73,7 +73,7 @@ def write_vocabulary(
         and item.practice_supported
         and (normalize("NFC", item.label) != payload.label or payload.is_quick_phrase)
     ):
-        raise HTTPException(status_code=422, detail="Nhãn PTIT phải khớp với nhãn của model.")
+        raise HTTPException(status_code=422, detail="Nhãn của mục luyện tập PTIT được giữ cố định.")
     if any(
         other_id != item_id and normalize("NFC", label).casefold() == payload.label.casefold()
         for other_id, label in db.execute(select(Vocabulary.id, Vocabulary.label))

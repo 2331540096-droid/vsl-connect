@@ -145,8 +145,7 @@ export function DictionaryPage() {
           )}
         </p>
         <p>
-          Nguồn video mẫu PTIT.{' '}
-          <a href={datasetSource} target="_blank" rel="noreferrer">Nguồn PTIT AI Challenge</a>
+          <a href={datasetSource} target="_blank" rel="noreferrer">Nguồn video PTIT</a>
           {' · '}
           <a href={licenseUrl} target="_blank" rel="noreferrer">CC BY 4.0</a>
         </p>
